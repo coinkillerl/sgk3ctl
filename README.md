@@ -1,3 +1,5 @@
+<p align="center"><image src="SGK3ctl_logo.png" height="300px" s/></p>
+
 # SGK3CTL
 Tool to configure the Sharkoon SGK3 Mech keyboard on Linux, written in C#.
 ## Features
