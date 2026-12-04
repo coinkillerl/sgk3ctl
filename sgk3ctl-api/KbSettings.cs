@@ -22,7 +22,7 @@ public class KbSettings
         Brightness = 0x0001,
         AnimationSpeed = 0x0002,
         AnimationDirection = 0x0003,
-        RgbCycleEnabled = 0x0004,
+        RainbowEnabled = 0x0004,
         BaseColor = 0x0005,
         PollingRate = 0x000F
     }

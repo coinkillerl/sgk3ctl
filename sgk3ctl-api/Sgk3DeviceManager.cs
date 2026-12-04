@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Runtime.CompilerServices;
 using LibUsbDotNet.LibUsb;
 using LibUsbDotNet.Main;
@@ -11,25 +12,30 @@ public class Sgk3DeviceManager
     private const ushort Product = 0x8513;
     private UsbDevice _dev = null;
     private UsbContext _usbCtx = null;
+    private bool _usePermanentConnection;
+    
     readonly UsbSetupPacket _setupPacket = new UsbSetupPacket
     {
         RequestType = 0x21,   // Class, Host-to-Device, Interface
         Request     = 0x09,   // SET_REPORT
-        Value       = 0x0200, // Feature report 
+        Value       = 0x0204, // Feature report 
         Index       = 1,      // Interface number
         Length      = 64      // Fixed packet size for SGK3
     };
     
     /// <summary>
     /// Initializes a new instance of the Sgk3DeviceManager class and automatically finds the Sharkoon SGK3 device, opens it,
-    /// detaches the kernel driver and claims the required interfaces.
+    /// detaches the kernel driver and claims the required interfaces if usePermanentConnection is set to true.
     /// </summary>
     /// <exception cref="Sgk3NotFoundException">Thrown when no SGK3 keyboard is found.</exception>
-    public Sgk3DeviceManager()
+    /// <param name="usePermanentConnection">If this is set to true, the connection will not be opened and closed for each command sent. For now, using a permanent connection
+    /// often causes KB input to break after sending about 4 commands before the connection is closed or a command to enable LEDs is sent, so leaving this set to false is reccomended.
+    /// Don't ask me why it happens, i don't know.</param>
+    public Sgk3DeviceManager(bool usePermanentConnection = false)
     {
         _usbCtx = new UsbContext();
-        AutoConnect(true);
-        
+        _usePermanentConnection = usePermanentConnection;
+        if(usePermanentConnection) AutoConnect(true);
     }
     
     /// <summary>
@@ -37,10 +43,17 @@ public class Sgk3DeviceManager
     /// </summary>
     public void Close()
     {
-        int interfaceNumber = _dev.Configs[0].Interfaces[1].Number;
-        _dev.ReleaseInterface(interfaceNumber);
-        _dev.AttachKernelDriver(interfaceNumber);
-        _dev.Close();
+        try
+        {
+            int interfaceNumber = _dev.Configs[0].Interfaces[1].Number;
+            _dev.ReleaseInterface(interfaceNumber);
+            _dev.AttachKernelDriver(interfaceNumber);
+            _dev.Close();
+        }
+        catch (Exception e) //Don't crash the program when we try to close a connection that is already closed
+        {
+            
+        }
     }
     
     /// <summary>
@@ -51,7 +64,6 @@ public class Sgk3DeviceManager
     public void Reset()
     {
         _dev.ResetDevice();
-        AutoConnect(false);
     }
 
     private void AutoConnect(bool detachKernelDriver)
@@ -78,9 +90,80 @@ public class Sgk3DeviceManager
     /// <returns>the LibUsb result code.</returns>
     public int SendControlPacket(byte[] msg)
     {
+        if (!_usePermanentConnection) AutoConnect(true);
+        
         int result = _dev.ControlTransfer(_setupPacket, msg, 0, msg.Length);
         Thread.Sleep(50); //This is used to avoid stalling and libusb failing the next transfer with -32 or other weird shit
-        return result; 
+        if(!_usePermanentConnection) Close();
+        return result;
+    }
+    
+    /// <summary>
+    /// Sets the base color of the keyboard. RGB values will be used.
+    /// </summary>
+    /// <param name="color"></param>
+    public void SetBaseColor(Color color)
+    {
+        byte[] msg = PacketMaker.MakeChangeBaseColorPkt(color);
+        SendControlPacket(msg);
+    }
+
+    /// <summary>
+    /// Sets the brightness of the keyboard
+    /// </summary>
+    /// <param name="brightness"></param>
+    public void SetBrightness(KbSettings.BrightnessLv brightness)
+    {
+        byte[] msg = PacketMaker.MakeChangeBrightnessPkt(brightness);
+        SendControlPacket(msg);
+    }
+    
+    /// <summary>
+    /// Sets the polling rate of the keyboard.
+    /// </summary>
+    /// <param name="rate"></param>
+    public void SetPollingRate(KbSettings.PollingRate rate)
+    {
+        byte[] msg = PacketMaker.MakeSetPollingRatePkt(rate);
+        SendControlPacket(msg);
+    }
+
+    /// <summary>
+    /// Sets the animation type of the Keyboard.
+    /// </summary>
+    /// <param name="anim"></param>
+    public void SetAnimationType(KbSettings.AnimationType anim)
+    {
+        byte[] msg = PacketMaker.MakeChangeAnimPkt(anim);
+        SendControlPacket(msg);
+    }
+
+    public void SetRainbowEnabled(bool enabled)
+    {
+        byte[] msg = PacketMaker.MakeSetRainbowEnabledPkt(enabled);
+        SendControlPacket(msg);
+    }
+
+    /// <summary>
+    /// Turn off LEDs and KB input. It's reccomended that you call this before sending several commands that update LEDs.
+    /// </summary>
+    public void TurnOffLeds()
+    {
+        byte[] msg = PacketMaker.MakeDisableLedsPkt();
+        SendControlPacket(msg);
+    }
+    
+    /// <summary>
+    /// Turn on LEDs and KB input.
+    /// </summary>
+    public void TurnOnLeds()
+    {
+        byte[] msg = PacketMaker.MakeEnableLedsPkt();
+        SendControlPacket(msg);
+    }
+    public void SetLibUsbDebugLevel(LogLevel lv)
+    {
+        _usbCtx.SetDebugLevel(lv);
     }
 }
 
@@ -92,3 +175,4 @@ public class Sgk3NotFoundException : Exception
     public Sgk3NotFoundException(string message) : base("Could not find the SGK3 Mech device."){}
     public Sgk3NotFoundException(string message, Exception inner) : base("Could not find the SGK3 Mech device.", inner){}
 }
+

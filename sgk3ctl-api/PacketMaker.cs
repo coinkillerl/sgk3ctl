@@ -20,7 +20,7 @@ public class PacketMaker
         public byte[] payload = new byte[56];
     }
     
-    protected internal static byte[] makeEnableLedsPkt()
+    protected internal static byte[] MakeEnableLedsPkt()
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.EnableLed;
@@ -38,7 +38,7 @@ public class PacketMaker
     }
     
     //This also disable KB input
-    protected internal static byte[] makeDisableLedsPkt()
+    protected internal static byte[] MakeDisableLedsPkt()
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.DisableLed;
@@ -61,7 +61,7 @@ public class PacketMaker
      When setting a new default color, all keys in the keyboard will be updated, split in several PKTs
      using the correct keymap offset in Address. The payload then contains the RGB value for as many
      keys as it can fit in 56 bytes.*/
-    protected internal static byte[] makeChangeBaseColorPkt(Color baseColor)
+    protected internal static byte[] MakeChangeBaseColorPkt(Color baseColor)
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
@@ -82,7 +82,7 @@ public class PacketMaker
         data.AddRange(pkt.payload);
         return data.ToArray();
     }
-    protected internal static byte[] makeChangeAnimPkt(KbSettings.AnimationType anim)
+    protected internal static byte[] MakeChangeAnimPkt(KbSettings.AnimationType anim)
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
@@ -102,7 +102,7 @@ public class PacketMaker
         return data.ToArray();
     }
 
-    protected internal static byte[] makeChangeBrightnessPkt(KbSettings.BrightnessLv brigthness)
+    protected internal static byte[] MakeChangeBrightnessPkt(KbSettings.BrightnessLv brigthness)
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
@@ -122,7 +122,7 @@ public class PacketMaker
         return data.ToArray();
     }
 
-    protected internal static byte[] makeSetPollingRatePkt(KbSettings.PollingRate rate)
+    protected internal static byte[] MakeSetPollingRatePkt(KbSettings.PollingRate rate)
     {
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
@@ -141,6 +141,27 @@ public class PacketMaker
         data.AddRange(pkt.payload);
         return data.ToArray();
     }
+    
+    protected internal static byte[] MakeSetRainbowEnabledPkt(bool enable)
+    {
+        Packet pkt = new Packet();
+        pkt.cmd = (byte)KbSettings.Command.SetProp;
+        pkt.len = 1;
+        pkt.setProp = (ushort)KbSettings.Prop.RainbowEnabled;
+        if(enable) pkt.payload[0] = 1;
+        else pkt.payload[0] = 0;
+        
+        List<Byte> data = new List<byte>();
+        data.Add(pkt.magic);
+        data.AddRange(pkt.checksum);
+        data.Add(pkt.cmd);
+        data.Add(pkt.len);
+        data.AddRange(BitConverter.GetBytes(pkt.setProp));
+        data.Add(pkt.magic2);
+        data.AddRange(pkt.payload);
+        return data.ToArray();
+    }
+    
     
     //TODO : Add packet for custom mode
 }
