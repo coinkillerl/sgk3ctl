@@ -138,6 +138,10 @@ public class Sgk3DeviceManager
         SendControlPacket(msg);
     }
 
+    /// <summary>
+    /// Enables Rainbow / "RGB" mode. Has no effect in custom mode.
+    /// </summary>
+    /// <param name="enabled"></param>
     public void SetRainbowEnabled(bool enabled)
     {
         byte[] msg = PacketMaker.MakeSetRainbowEnabledPkt(enabled);
@@ -170,8 +174,7 @@ public class Sgk3DeviceManager
 [Serializable]
 public class Sgk3NotFoundException : Exception
 {
-    
-    public Sgk3NotFoundException() : base(){}
+    public Sgk3NotFoundException() : base("Could not find the SGK3 Mech device."){}
     public Sgk3NotFoundException(string message) : base("Could not find the SGK3 Mech device."){}
     public Sgk3NotFoundException(string message, Exception inner) : base("Could not find the SGK3 Mech device.", inner){}
 }
