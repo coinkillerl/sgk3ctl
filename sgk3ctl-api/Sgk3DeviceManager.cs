@@ -149,6 +149,26 @@ public class Sgk3DeviceManager
     }
 
     /// <summary>
+    /// Sets the speed of the animation.
+    /// </summary>
+    /// <param name="spd"></param>
+    public void SetAnimationSpeed(KbSettings.AnimationSpeed spd)
+    {
+        byte[] msg = PacketMaker.MakeSetAnimationSpeedPkt(spd);
+        SendControlPacket(msg);
+    }
+
+    /// <summary>
+    /// Sets the direction of the animation. If a vertical or horizontal animation is used is determined by the currently active animation.  
+    /// </summary>
+    /// <param name="direction"></param>
+    public void SetAnimationDirection(KbSettings.AnimationDirection direction)
+    {
+        byte[] msg = PacketMaker.MakeSetAnimationDirectionPkt(direction);
+        SendControlPacket(msg);
+    }
+
+    /// <summary>
     /// Turn off LEDs and KB input. It's reccomended that you call this before sending several commands that update LEDs.
     /// </summary>
     public void TurnOffLeds()

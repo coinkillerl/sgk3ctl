@@ -76,4 +76,10 @@ public class KbSettings
         Fast = 0x04,
         Max = 0x05
     }
+
+    public enum AnimationDirection : byte
+    {
+        LeftToRightOrTopToBottom = 0x00,
+        RightToLeftOrBottomToTop = 0xFF,
+    }
 }

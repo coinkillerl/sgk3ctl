@@ -161,6 +161,44 @@ public class PacketMaker
         data.AddRange(pkt.payload);
         return data.ToArray();
     }
+
+    protected internal static byte[] MakeSetAnimationDirectionPkt(KbSettings.AnimationDirection direction)
+    {
+        Packet pkt = new Packet();
+        pkt.cmd = (byte)KbSettings.Command.SetProp;
+        pkt.len = 1;
+        pkt.setProp = (ushort)KbSettings.Prop.AnimationDirection;
+        pkt.payload[0] = (byte)direction;
+        
+        List<Byte> data = new List<byte>();
+        data.Add(pkt.magic);
+        data.AddRange(pkt.checksum);
+        data.Add(pkt.cmd);
+        data.Add(pkt.len);
+        data.AddRange(BitConverter.GetBytes(pkt.setProp));
+        data.Add(pkt.magic2);
+        data.AddRange(pkt.payload);
+        return data.ToArray();
+    }
+    
+    protected internal static byte[] MakeSetAnimationSpeedPkt(KbSettings.AnimationSpeed spd)
+    {
+        Packet pkt = new Packet();
+        pkt.cmd = (byte)KbSettings.Command.SetProp;
+        pkt.len = 1;
+        pkt.setProp = (ushort)KbSettings.Prop.AnimationSpeed;
+        pkt.payload[0] = (byte)spd;
+        
+        List<Byte> data = new List<byte>();
+        data.Add(pkt.magic);
+        data.AddRange(pkt.checksum);
+        data.Add(pkt.cmd);
+        data.Add(pkt.len);
+        data.AddRange(BitConverter.GetBytes(pkt.setProp));
+        data.Add(pkt.magic2);
+        data.AddRange(pkt.payload);
+        return data.ToArray();
+    }
     
     
     //TODO : Add packet for custom mode

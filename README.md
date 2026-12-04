@@ -7,9 +7,9 @@ The API library includes the following features :
 - Change lighting animations
 - Change the base color of the animation
 - Change animation speed
-- Change animation direction (coming soon)
+- Change animation direction
 - Per-key custom colors (coming soon)
-- Toggle "RGB Cycle" ON or OFF (coming soon)
+- Toggle Rainbow Mode ON or OFF
 - Change LED brightness
 
 A GUI or a TUI for users to configure the keyboard is planned.
