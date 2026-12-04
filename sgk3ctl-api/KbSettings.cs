@@ -1,0 +1,79 @@
+namespace sgk3ctl_api;
+
+public class KbSettings
+{
+    public const byte magic0 = 0x04;
+    public const byte magic1 = 0x00;
+    public enum Command : byte
+    {
+        DisableLed = 0x01, // Seems to also disable keyboard input
+        EnableLed = 0x02,
+        UnknownRead0 = 0x03,
+        UnknownRead1 = 0x05,
+        SetProp = 0x06,
+        MapKeys = 0x08,
+        WriteMacro = 0x0A,
+        SetColor = 0x11
+    }
+
+    public enum Prop : ushort
+    {
+        AnimationType = 0x0000,
+        Brightness = 0x0001,
+        AnimationSpeed = 0x0002,
+        AnimationDirection = 0x0003,
+        RgbCycleEnabled = 0x0004,
+        BaseColor = 0x0005,
+        PollingRate = 0x000F
+    }
+
+    public enum AnimationType : byte
+    {
+        Wave = 0x01,
+        Drift = 0x02,
+        Swirl = 0x03,
+        Change = 0x04,
+        Pulsating = 0x05,
+        Permanent = 0x06,
+        Explosion = 0x07,
+        Trigger = 0x08,
+        Burst = 0x09,
+        Chaos = 0x0A,
+        CosmicRay = 0x0B,
+        Gradient = 0x0C,
+        Tide = 0x0D,
+        Ball = 0x0E,
+        Matrix = 0x0F,
+        Ricochet = 0x10,
+        Ripple = 0x12,
+        Custom = 0x14
+    }
+
+    public enum BrightnessLv : byte
+    {
+        Off = 0x00,
+        VeryLow = 0x01,
+        Low = 0x02,
+        Medium = 0x03,
+        High = 0x04,
+        Max = 0x05
+    }
+
+    public enum PollingRate : byte
+    {
+        Hz125 = 0x00,
+        Hz250 = 0x01,
+        Hz500 = 0x02,
+        Hz1000 = 0x03
+    }
+
+    public enum AnimationSpeed : byte
+    {
+        SnailOrStatic = 0x00,
+        VerySlow = 0x01,
+        Slow = 0x02,
+        Medium = 0x03,
+        Fast = 0x04,
+        Max = 0x05
+    }
+}
