@@ -4,14 +4,16 @@ public class KbSettings
 {
     public const byte magic0 = 0x04;
     public const byte magic1 = 0x00;
+    public const int profileSwitchPayloadIndex = 10;
     public enum Command : byte
     {
         DisableLed = 0x01, // Seems to also disable keyboard input
         EnableLed = 0x02,
         UnknownRead0 = 0x03,
         UnknownRead1 = 0x05,
+        SwitchProfile = 0x04,
         SetProp = 0x06,
-        MapKeys = 0x08,
+        MapKeys = 0x08, //Dunno what this one does
         WriteMacro = 0x0A,
         SetColor = 0x11
     }
@@ -81,5 +83,12 @@ public class KbSettings
     {
         LeftToRightOrTopToBottom = 0x00,
         RightToLeftOrBottomToTop = 0xFF,
+    }
+
+    public enum Profiles : byte
+    {
+        Profile1 = 0x00,
+        Profile2 = 0x01,
+        Profile3 = 0x02
     }
 }

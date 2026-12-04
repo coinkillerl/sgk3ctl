@@ -98,6 +98,8 @@ public class Sgk3DeviceManager
         return result;
     }
     
+    /*FIXME : All methods that set a prop can only write to profile 1 for now*/
+    
     /// <summary>
     /// Sets the base color of the keyboard. RGB values will be used.
     /// </summary>
@@ -165,6 +167,12 @@ public class Sgk3DeviceManager
     public void SetAnimationDirection(KbSettings.AnimationDirection direction)
     {
         byte[] msg = PacketMaker.MakeSetAnimationDirectionPkt(direction);
+        SendControlPacket(msg);
+    }
+
+    public void SwitchProfile(KbSettings.Profiles profile)
+    {
+        byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
     }
 

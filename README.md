@@ -13,12 +13,13 @@ The API library includes the following features :
 - Per-key custom colors (coming soon)
 - Toggle Rainbow Mode ON or OFF
 - Change LED brightness
+- Profile Switching
+- Configuring profiles other than Profile 1 (Coming Soon)
 
 A GUI or a TUI for users to configure the keyboard is planned.
 
 ## Unsupported features
 There are no plans to add the following features to the API :
-- Profile Switching
 - Macro configuration
 - Official support for non Linux-OSes will not be provided. It may work, but it will not be tested. However, feel free to send PRs for compatibility with other OSes.
 

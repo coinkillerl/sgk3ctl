@@ -5,14 +5,14 @@ namespace sgk3ctl_api;
 
 public class PacketMaker
 {
-    struct Packet
+    public struct Packet
     {
         public Packet()
         {
             
         }
         public byte magic = KbSettings.magic0;
-        public byte[] checksum = new byte[2];
+        public byte[] checksum = new byte[2]; //The keyboard doesn't even seem to validate it, so who fucking cares?
         public byte cmd;
         public byte len = 56;
         public ushort setProp;
@@ -26,15 +26,7 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.EnableLed;
         pkt.len = 0;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
     
     //This also disable KB input
@@ -44,15 +36,7 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.DisableLed;
         pkt.len = 0;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
 
     /*IMPORTANT : This does not change the default color in CUSTOM mode. Base color isn't actually
@@ -67,20 +51,12 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.setProp = (ushort)KbSettings.Prop.BaseColor;
         pkt.len = 3;
-
         pkt.payload[0] = baseColor.R;
         pkt.payload[1] = baseColor.G;
         pkt.payload[2] = baseColor.B;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        
+        return pktStructToByteArr(pkt);
     }
     protected internal static byte[] MakeChangeAnimPkt(KbSettings.AnimationType anim)
     {
@@ -88,18 +64,10 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.setProp = (ushort)KbSettings.Prop.AnimationType;
         pkt.len = 1;
-
         pkt.payload[0] = (byte)anim;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        
+        return pktStructToByteArr(pkt);
     }
 
     protected internal static byte[] MakeChangeBrightnessPkt(KbSettings.BrightnessLv brigthness)
@@ -108,18 +76,9 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.setProp = (ushort)KbSettings.Prop.Brightness;
         pkt.len = 1;
-
         pkt.payload[0] = (byte)brigthness;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
 
     protected internal static byte[] MakeSetPollingRatePkt(KbSettings.PollingRate rate)
@@ -128,18 +87,9 @@ public class PacketMaker
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.setProp = (ushort)KbSettings.Prop.PollingRate;
         pkt.len = 1;
-
         pkt.payload[0] = (byte)rate;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
     
     protected internal static byte[] MakeSetRainbowEnabledPkt(bool enable)
@@ -151,15 +101,7 @@ public class PacketMaker
         if(enable) pkt.payload[0] = 1;
         else pkt.payload[0] = 0;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
 
     protected internal static byte[] MakeSetAnimationDirectionPkt(KbSettings.AnimationDirection direction)
@@ -170,15 +112,7 @@ public class PacketMaker
         pkt.setProp = (ushort)KbSettings.Prop.AnimationDirection;
         pkt.payload[0] = (byte)direction;
         
-        List<Byte> data = new List<byte>();
-        data.Add(pkt.magic);
-        data.AddRange(pkt.checksum);
-        data.Add(pkt.cmd);
-        data.Add(pkt.len);
-        data.AddRange(BitConverter.GetBytes(pkt.setProp));
-        data.Add(pkt.magic2);
-        data.AddRange(pkt.payload);
-        return data.ToArray();
+        return pktStructToByteArr(pkt);
     }
     
     protected internal static byte[] MakeSetAnimationSpeedPkt(KbSettings.AnimationSpeed spd)
@@ -189,6 +123,20 @@ public class PacketMaker
         pkt.setProp = (ushort)KbSettings.Prop.AnimationSpeed;
         pkt.payload[0] = (byte)spd;
         
+        return pktStructToByteArr(pkt);
+    }
+
+    protected internal static byte[] MakeSetActiveProfilePkt(KbSettings.Profiles profile)
+    {
+        Packet pkt = new Packet();
+        pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
+        pkt.payload[KbSettings.profileSwitchPayloadIndex] = (byte)profile;
+        
+        return pktStructToByteArr(pkt);
+    }
+
+    private static byte[] pktStructToByteArr(Packet pkt)
+    {
         List<Byte> data = new List<byte>();
         data.Add(pkt.magic);
         data.AddRange(pkt.checksum);
