@@ -128,6 +128,7 @@ public class PacketMaker
 
     protected internal static byte[] MakeSetActiveProfilePkt(KbSettings.Profiles profile)
     {
+        //FIXME : Don't brick my keyboard
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
         pkt.payload[KbSettings.profileSwitchPayloadIndex] = (byte)profile;
@@ -135,7 +136,7 @@ public class PacketMaker
         return pktStructToByteArr(pkt);
     }
 
-    private static byte[] pktStructToByteArr(Packet pkt)
+    public static byte[] pktStructToByteArr(Packet pkt)
     {
         List<Byte> data = new List<byte>();
         data.Add(pkt.magic);

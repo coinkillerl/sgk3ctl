@@ -169,9 +169,17 @@ public class Sgk3DeviceManager
         byte[] msg = PacketMaker.MakeSetAnimationDirectionPkt(direction);
         SendControlPacket(msg);
     }
-
-    public void SwitchProfile(KbSettings.Profiles profile)
+    
+    /// <summary>
+    /// !!!!!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!!!!!!!!
+    /// This is supposed to change the active profile, but it writes stuff it shouldn't write and breaks the official config software
+    /// with some macro onboard mem full error thingy. Before you use this, ensure you have a backup of a profile switch packet
+    /// sent from the original software, then set <paramref name="iHaveABackupOfAnOriginalProfileSwitchPkt"/> to TRUE.
+    /// </summary>
+    /// <param name="profile"></param>
+    public void SwitchProfile(KbSettings.Profiles profile, bool iHaveABackupOfAnOriginalProfileSwitchPkt = false)
     {
+        if (iHaveABackupOfAnOriginalProfileSwitchPkt == false) return;
         byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
     }

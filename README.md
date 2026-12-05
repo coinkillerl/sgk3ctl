@@ -13,7 +13,7 @@ The API library includes the following features :
 - Per-key custom colors (coming soon)
 - Toggle Rainbow Mode ON or OFF
 - Change LED brightness
-- Profile Switching
+- Profile Switching (DANGER : DO NOT USE FOR NOW. SEE CODE DOCS FOR WHY)
 - Configuring profiles other than Profile 1 (Coming Soon)
 
 A GUI or a TUI for users to configure the keyboard is planned.
