@@ -12,7 +12,7 @@ public class Sgk3DeviceManager
     private const ushort Product = 0x8513;
     private UsbDevice _dev = null;
     private UsbContext _usbCtx = null;
-    private bool _usePermanentConnection;
+    private UsbEndpointReader _configReaderEp = null;
     
     readonly UsbSetupPacket _setupPacket = new UsbSetupPacket
     {
@@ -28,14 +28,12 @@ public class Sgk3DeviceManager
     /// detaches the kernel driver and claims the required interfaces if usePermanentConnection is set to true.
     /// </summary>
     /// <exception cref="Sgk3NotFoundException">Thrown when no SGK3 keyboard is found.</exception>
-    /// <param name="usePermanentConnection">If this is set to true, the connection will not be opened and closed for each command sent. For now, using a permanent connection
-    /// often causes KB input to break after sending about 4 commands before the connection is closed or a command to enable LEDs is sent, so leaving this set to false is reccomended.
-    /// Don't ask me why it happens, i don't know.</param>
-    public Sgk3DeviceManager(bool usePermanentConnection = false)
+    /// 
+    public Sgk3DeviceManager()
     {
         _usbCtx = new UsbContext();
-        _usePermanentConnection = usePermanentConnection;
-        if(usePermanentConnection) AutoConnect(true);
+        AutoConnect(true);
+        _configReaderEp = _dev.OpenEndpointReader(ReadEndpointID.Ep02, 64, EndpointType.Interrupt);
     }
     
     /// <summary>
@@ -84,21 +82,72 @@ public class Sgk3DeviceManager
     }
     
     /// <summary>
+    /// Turn off LEDs and KB input. Used as a "Begin configuration state". It's reccomended that you call this before
+    /// sending several configuration commands, or KB input may break and LEDs will flash too many times.
+    /// </summary>
+    public void BeginConfiguration()
+    {
+        byte[] msg = PacketMaker.MakeDisableLedsPkt();
+        SendControlPacket(msg);
+        
+    }
+    
+    /// <summary>
+    /// Turn on LEDs and KB input, and resets the connection. Used as "End configurations state". 
+    /// </summary>
+    public void EndConfiguration()
+    {
+        byte[] msg = PacketMaker.MakeEnableLedsPkt();
+        SendControlPacket(msg);
+        Reset();
+    }
+    
+    /// <summary>
+    /// Turn on LEDs and KB input, without resetting the connection. Used as "End configurations state". Not reccomended, use <see cref="EndConfiguration"/> instead.
+    /// </summary>
+    public void EndConfigurationWithoutReset()
+    {
+        byte[] msg = PacketMaker.MakeEnableLedsPkt();
+        SendControlPacket(msg);
+    }
+    
+    /// <summary>
     /// Sends a control packet to the SGK3 Keyboard.
     /// </summary>
     /// <param name="msg">Data to send</param>
     /// <returns>the LibUsb result code.</returns>
     public int SendControlPacket(byte[] msg)
     {
-        if (!_usePermanentConnection) AutoConnect(true);
-        
         int result = _dev.ControlTransfer(_setupPacket, msg, 0, msg.Length);
         Thread.Sleep(50); //This is used to avoid stalling and libusb failing the next transfer with -32 or other weird shit
-        if(!_usePermanentConnection) Close();
         return result;
     }
     
-    /*FIXME : All methods that set a prop can only write to profile 1 for now*/
+    /// <summary>
+    /// Reads a packet from the endpoint where KB config data is sent to the host.
+    /// </summary>
+    /// <returns>Packet that has been read</returns>
+    public byte[] GetConfigPacket()
+    {
+        byte[] buf = new byte[64];
+        _configReaderEp.Read(buf, 0, buf.Length, 1000, out _);
+        return buf;
+    }
+    
+    /*FIXME : All methods that set or get a prop only work on profile 1 for now*/
+
+    /// <summary>
+    /// Gets the current brightness level.
+    /// </summary>
+    /// <returns>Current brightness level</returns>
+    public byte GetBrightness()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.Brightness, 1);
+        SendControlPacket(msg);
+        return GetConfigPacket()[KbSettings.pktHeaderSize];
+    }
+    
+    
     
     /// <summary>
     /// Sets the base color of the keyboard. RGB values will be used.
@@ -116,7 +165,7 @@ public class Sgk3DeviceManager
     /// <param name="brightness"></param>
     public void SetBrightness(KbSettings.BrightnessLv brightness)
     {
-        byte[] msg = PacketMaker.MakeChangeBrightnessPkt(brightness);
+        byte[] msg = PacketMaker.MakeSetBrightnessPkt(brightness);
         SendControlPacket(msg);
     }
     
@@ -184,23 +233,7 @@ public class Sgk3DeviceManager
         SendControlPacket(msg);
     }
 
-    /// <summary>
-    /// Turn off LEDs and KB input. It's reccomended that you call this before sending several commands that update LEDs.
-    /// </summary>
-    public void TurnOffLeds()
-    {
-        byte[] msg = PacketMaker.MakeDisableLedsPkt();
-        SendControlPacket(msg);
-    }
     
-    /// <summary>
-    /// Turn on LEDs and KB input.
-    /// </summary>
-    public void TurnOnLeds()
-    {
-        byte[] msg = PacketMaker.MakeEnableLedsPkt();
-        SendControlPacket(msg);
-    }
     public void SetLibUsbDebugLevel(LogLevel lv)
     {
         _usbCtx.SetDebugLevel(lv);
