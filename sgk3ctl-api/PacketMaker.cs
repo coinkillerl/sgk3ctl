@@ -131,7 +131,9 @@ public class PacketMaker
         //FIXME : Don't brick my keyboard
         Packet pkt = new Packet();
         pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
-        pkt.payload[KbSettings.profileSwitchPayloadIndex] = (byte)profile;
+        pkt.addr = KbSettings.profileSwitchPayloadIndex;
+        pkt.len = 1;
+        pkt.payload[0] = (byte)profile;
         
         return pktStructToByteArr(pkt);
     }

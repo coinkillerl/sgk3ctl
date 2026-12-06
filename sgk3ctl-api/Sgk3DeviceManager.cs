@@ -33,7 +33,6 @@ public class Sgk3DeviceManager
     {
         _usbCtx = new UsbContext();
         AutoConnect(true);
-        _configReaderEp = _dev.OpenEndpointReader(ReadEndpointID.Ep02, 64, EndpointType.Interrupt);
     }
     
     /// <summary>
@@ -61,7 +60,8 @@ public class Sgk3DeviceManager
     /// <exception cref="Sgk3NotFoundException">Thrown when no SGK3 keyboard is found.</exception>
     public void Reset()
     {
-        _dev.ResetDevice();
+       Close();
+       AutoConnect(true);
     }
 
     private void AutoConnect(bool detachKernelDriver)
@@ -79,6 +79,36 @@ public class Sgk3DeviceManager
         int interfaceNumber = _dev.Configs[0].Interfaces[1].Number;
         if(detachKernelDriver) _dev.DetachKernelDriver(interfaceNumber);
         _dev.ClaimInterface(interfaceNumber);
+        _configReaderEp = _dev.OpenEndpointReader(ReadEndpointID.Ep02, 64, EndpointType.Interrupt);
+    }
+    
+    /// <summary>
+    /// Sends a control packet to the SGK3 Keyboard.
+    /// </summary>
+    /// <param name="msg">Data to send</param>
+    /// <returns>the LibUsb result code.</returns>
+    public int SendControlPacket(byte[] msg, bool waitForStatusUpdate = true)
+    {
+        int result = _dev.ControlTransfer(_setupPacket, msg, 0, msg.Length);
+        Thread.Sleep(50); //This is used to avoid stalling and libusb failing the next transfer with -32 or other weird shit
+        if (waitForStatusUpdate == true)
+        {
+            byte[] received = new byte[64];
+            _configReaderEp.Read(received, 1000, out _);
+        }
+        
+        return result;
+    }
+    
+    /// <summary>
+    /// Reads a packet from the endpoint where KB config data is sent to the host.
+    /// </summary>
+    /// <returns>Packet that has been read</returns>
+    public byte[] GetConfigPacket()
+    {
+        byte[] buf = new byte[64];
+        _configReaderEp.Read(buf, 0, buf.Length, 1000, out _);
+        return buf;
     }
     
     /// <summary>
@@ -111,44 +141,94 @@ public class Sgk3DeviceManager
         SendControlPacket(msg);
     }
     
-    /// <summary>
-    /// Sends a control packet to the SGK3 Keyboard.
-    /// </summary>
-    /// <param name="msg">Data to send</param>
-    /// <returns>the LibUsb result code.</returns>
-    public int SendControlPacket(byte[] msg)
-    {
-        int result = _dev.ControlTransfer(_setupPacket, msg, 0, msg.Length);
-        Thread.Sleep(50); //This is used to avoid stalling and libusb failing the next transfer with -32 or other weird shit
-        return result;
-    }
     
-    /// <summary>
-    /// Reads a packet from the endpoint where KB config data is sent to the host.
-    /// </summary>
-    /// <returns>Packet that has been read</returns>
-    public byte[] GetConfigPacket()
-    {
-        byte[] buf = new byte[64];
-        _configReaderEp.Read(buf, 0, buf.Length, 1000, out _);
-        return buf;
-    }
     
     /*FIXME : All methods that set or get a prop only work on profile 1 for now*/
 
+    #region GetProps
     /// <summary>
     /// Gets the current brightness level.
     /// </summary>
     /// <returns>Current brightness level</returns>
-    public byte GetBrightness()
+    public KbSettings.BrightnessLv GetBrightness()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.Brightness, 1);
-        SendControlPacket(msg);
-        return GetConfigPacket()[KbSettings.pktHeaderSize];
+        SendControlPacket(msg, false);
+        return (KbSettings.BrightnessLv)GetConfigPacket()[KbSettings.pktHeaderSize];
     }
     
+    /// <summary>
+    /// Gets the current base color.
+    /// </summary>
+    /// <returns>Current base color</returns>
+    public Color GetBaseColor()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.BaseColor, 3);
+        SendControlPacket(msg, false);
+        msg = GetConfigPacket();
+        return Color.FromArgb(255, msg[KbSettings.pktHeaderSize], msg[KbSettings.pktHeaderSize+1], msg[KbSettings.pktHeaderSize+2]);
+    }
     
+    /// <summary>
+    /// Gets the current state of the Rainbow mode.
+    /// </summary>
+    /// <returns>If rainbow mode is enabled or not</returns>
+    public bool GetRainbowEnabled()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.RainbowEnabled, 1);
+        SendControlPacket(msg, false);
+        return Convert.ToBoolean(GetConfigPacket()[KbSettings.pktHeaderSize]);
+    }
+
+    /// <summary>
+    /// Gets the current polling rate.
+    /// </summary>
+    /// <returns>Current polling rate</returns>
+    public KbSettings.PollingRate GetPollingRate()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.PollingRate, 1);
+        SendControlPacket(msg, false);
+        return (KbSettings.PollingRate)GetConfigPacket()[KbSettings.pktHeaderSize];
+    }
     
+    /// <summary>
+    /// Gets the current animation type.
+    /// </summary>
+    /// <returns>Current animation type</returns>
+    public KbSettings.AnimationType GetAnimationType()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationType, 1);
+        SendControlPacket(msg, false);
+        return (KbSettings.AnimationType)GetConfigPacket()[KbSettings.pktHeaderSize];
+    }
+    
+    /// <summary>
+    /// Gets the current animation speed.
+    /// </summary>
+    /// <returns>Current animation speed</returns>
+    public KbSettings.AnimationSpeed GetAnimationSpeed()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationSpeed, 1);
+        SendControlPacket(msg, false);
+        byte[] result = GetConfigPacket();
+        return (KbSettings.AnimationSpeed)result[KbSettings.pktHeaderSize];
+    }
+    
+    /// <summary>
+    /// Gets the current animation direction.
+    /// </summary>
+    /// <returns>Current animation direction</returns>
+    public KbSettings.AnimationDirection GetAnimationDirection()
+    {
+        byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationDirection, 1);
+        SendControlPacket(msg, false);
+        return (KbSettings.AnimationDirection)GetConfigPacket()[KbSettings.pktHeaderSize];
+    }
+    
+
+    #endregion
+    
+    #region SetProps
     /// <summary>
     /// Sets the base color of the keyboard. RGB values will be used.
     /// </summary>
@@ -219,20 +299,18 @@ public class Sgk3DeviceManager
         SendControlPacket(msg);
     }
     
+    #endregion
+    
     /// <summary>
-    /// !!!!!!!!!!!!!!!!! DO NOT USE !!!!!!!!!!!!!!!!!!!!
-    /// This is supposed to change the active profile, but it writes stuff it shouldn't write and breaks the official config software
-    /// with some macro onboard mem full error thingy. Before you use this, ensure you have a backup of a profile switch packet
-    /// sent from the original software, then set <paramref name="iHaveABackupOfAnOriginalProfileSwitchPkt"/> to TRUE.
+    /// Switches the currently active KB profile.
     /// </summary>
     /// <param name="profile"></param>
-    public void SwitchProfile(KbSettings.Profiles profile, bool iHaveABackupOfAnOriginalProfileSwitchPkt = false)
+    public void SwitchProfile(KbSettings.Profiles profile)
     {
-        if (iHaveABackupOfAnOriginalProfileSwitchPkt == false) return;
+        //if (iHaveABackupOfAnOriginalProfileSwitchPkt == false) return;
         byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
     }
-
     
     public void SetLibUsbDebugLevel(LogLevel lv)
     {

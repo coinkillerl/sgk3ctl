@@ -72,12 +72,12 @@ public class KbSettings
 
     public enum AnimationSpeed : byte
     {
-        SnailOrStatic = 0x00,
-        VerySlow = 0x01,
-        Slow = 0x02,
-        Medium = 0x03,
-        Fast = 0x04,
-        Max = 0x05
+        Snail = 0x05, //Why the fuck are they reversed?
+        VerySlow = 0x04,
+        Slow = 0x03,
+        Medium = 0x02,
+        Fast = 0x01,
+        Max = 0x00
     }
 
     public enum AnimationDirection : byte

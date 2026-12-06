@@ -18,10 +18,11 @@ The API library includes the following features :
 - Change animation direction
 - Toggle Rainbow Mode ON or OFF
 - Change LED brightness
-- Get some of the current keyboard settings (more to come)
-- Profile Switching (DANGER : DO NOT USE FOR NOW. SEE CODE DOCS FOR WHY)
+- Get current keyboard settings
+- Profile Switching (experimental)
 
-A GUI or a TUI for users to configure the keyboard is planned.
+A GUI or a TUI for users to configure the keyboard is planned. For now, configure the keyboard using the API
+in a new C# project.
 
 ## Unsupported features
 
@@ -43,7 +44,6 @@ Console.WriteLine("Brightness = "+mgr.GetBrightness()); //Gets Profile 1's curre
         
 mgr.Close(); //Closes the connection to the KB.
 ```
-
 
 ## Contributing
 
