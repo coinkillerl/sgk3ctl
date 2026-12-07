@@ -3,26 +3,40 @@ using System.Drawing;
 
 namespace sgk3ctl_api;
 
+public class Sgk3Packet
+{
+    public Sgk3Packet()
+    {
+            
+    }
+
+    public Sgk3Packet(byte[] msg)
+    {
+        magic = msg[0];
+        checksum[0] = msg[1];
+        checksum[1] = msg[2];
+        cmd = msg[3];
+        len = msg[4];
+        addr = BitConverter.ToUInt16(new byte[]{msg[5], msg[6]}, 0);
+        isPktForHost = msg[7];
+        Array.Copy(msg, 8, payload, 0, payload.Length);
+    }
+    public byte magic = KbSettings.magic0;
+    public byte[] checksum = new byte[2]; //The keyboard doesn't even seem to validate it, so who fucking cares?
+    public byte cmd;
+    public byte len = 56;
+    public ushort addr;
+    public byte isPktForHost = KbSettings.pktIsForKeyboard;
+    public byte[] payload = new byte[56];
+}
+
 public class PacketMaker
 {
-    public struct Packet
-    {
-        public Packet()
-        {
-            
-        }
-        public byte magic = KbSettings.magic0;
-        public byte[] checksum = new byte[2]; //The keyboard doesn't even seem to validate it, so who fucking cares?
-        public byte cmd;
-        public byte len = 56;
-        public ushort addr;
-        public byte isPktForHost = KbSettings.pktIsForKeyboard;
-        public byte[] payload = new byte[56];
-    }
+    
     
     protected internal static byte[] MakeEnableLedsPkt()
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.EndConfiguration;
         pkt.len = 0;
         
@@ -32,7 +46,7 @@ public class PacketMaker
     //This also disable KB input
     protected internal static byte[] MakeDisableLedsPkt()
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.BeginConfiguration;
         pkt.len = 0;
         
@@ -47,7 +61,7 @@ public class PacketMaker
      keys as it can fit in 56 bytes.*/
     protected internal static byte[] MakeChangeBaseColorPkt(Color baseColor)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.addr = (ushort)KbSettings.Prop.BaseColor;
         pkt.len = 3;
@@ -60,7 +74,7 @@ public class PacketMaker
     }
     protected internal static byte[] MakeChangeAnimPkt(KbSettings.AnimationType anim)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.addr = (ushort)KbSettings.Prop.AnimationType;
         pkt.len = 1;
@@ -72,7 +86,7 @@ public class PacketMaker
 
     protected internal static byte[] MakeSetBrightnessPkt(KbSettings.BrightnessLv brigthness)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.addr = (ushort)KbSettings.Prop.Brightness;
         pkt.len = 1;
@@ -83,7 +97,7 @@ public class PacketMaker
 
     protected internal static byte[] MakeSetPollingRatePkt(KbSettings.PollingRate rate)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.addr = (ushort)KbSettings.Prop.PollingRate;
         pkt.len = 1;
@@ -94,7 +108,7 @@ public class PacketMaker
     
     protected internal static byte[] MakeSetRainbowEnabledPkt(bool enable)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.len = 1;
         pkt.addr = (ushort)KbSettings.Prop.RainbowEnabled;
@@ -106,7 +120,7 @@ public class PacketMaker
 
     protected internal static byte[] MakeSetAnimationDirectionPkt(KbSettings.AnimationDirection direction)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.len = 1;
         pkt.addr = (ushort)KbSettings.Prop.AnimationDirection;
@@ -117,7 +131,7 @@ public class PacketMaker
     
     protected internal static byte[] MakeSetAnimationSpeedPkt(KbSettings.AnimationSpeed spd)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SetProp;
         pkt.len = 1;
         pkt.addr = (ushort)KbSettings.Prop.AnimationSpeed;
@@ -129,7 +143,7 @@ public class PacketMaker
     protected internal static byte[] MakeSetActiveProfilePkt(KbSettings.Profiles profile)
     {
         //FIXME : Don't brick my keyboard
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
         pkt.addr = KbSettings.profileSwitchPayloadIndex;
         pkt.len = 1;
@@ -140,14 +154,14 @@ public class PacketMaker
 
     protected internal static byte[] MakeGetPropPkt(KbSettings.Prop prop, byte len)
     {
-        Packet pkt = new Packet();
+        Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.GetProp;
         pkt.addr = (ushort)prop;
         pkt.len = len;
         return pktStructToByteArr(pkt);
     }
 
-    public static byte[] pktStructToByteArr(Packet pkt)
+    public static byte[] pktStructToByteArr(Sgk3Packet pkt)
     {
         List<Byte> data = new List<byte>();
         data.Add(pkt.magic);
@@ -160,8 +174,6 @@ public class PacketMaker
         return data.ToArray();
     }
     
-    
-    
-    
     //TODO : Add packet for custom mode
 }
+

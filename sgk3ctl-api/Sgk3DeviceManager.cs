@@ -42,6 +42,7 @@ public class Sgk3DeviceManager
     {
         try
         {
+            _dev.ResetDevice(); //Let's reset first for good measure, this should make KB freezing less likely
             int interfaceNumber = _dev.Configs[0].Interfaces[1].Number;
             _dev.ReleaseInterface(interfaceNumber);
             _dev.AttachKernelDriver(interfaceNumber);
@@ -86,20 +87,20 @@ public class Sgk3DeviceManager
     /// Sends a control packet to the SGK3 Keyboard.
     /// </summary>
     /// <param name="msg">Data to send</param>
-    /// <returns>the LibUsb result code.</returns>
-    public int SendControlPacket(byte[] msg, bool waitForStatusUpdate = true)
+    /// <returns>the response/status update sent by the keyboard.</returns>
+    public Sgk3Packet SendControlPacket(byte[] msg)
     {
         int result = _dev.ControlTransfer(_setupPacket, msg, 0, msg.Length);
         Thread.Sleep(50); //This is used to avoid stalling and libusb failing the next transfer with -32 or other weird shit
-        if (waitForStatusUpdate == true)
-        {
-            byte[] received = new byte[64];
-            _configReaderEp.Read(received, 1000, out _);
-        }
         
-        return result;
+        //Get status update
+        byte[] received = new byte[64];
+        _configReaderEp.Read(received, 0, received.Length, 1000,out _);
+        
+        return new Sgk3Packet(received);
     }
     
+    /*
     /// <summary>
     /// Reads a packet from the endpoint where KB config data is sent to the host.
     /// </summary>
@@ -110,6 +111,7 @@ public class Sgk3DeviceManager
         _configReaderEp.Read(buf, 0, buf.Length, 1000, out _);
         return buf;
     }
+    */
     
     /// <summary>
     /// Turn off LEDs and KB input. Used as a "Begin configuration state". It's reccomended that you call this before
@@ -153,8 +155,8 @@ public class Sgk3DeviceManager
     public KbSettings.BrightnessLv GetBrightness()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.Brightness, 1);
-        SendControlPacket(msg, false);
-        return (KbSettings.BrightnessLv)GetConfigPacket()[KbSettings.pktHeaderSize];
+        Sgk3Packet received = SendControlPacket(msg);
+        return (KbSettings.BrightnessLv)received.payload[0];;
     }
     
     /// <summary>
@@ -164,9 +166,8 @@ public class Sgk3DeviceManager
     public Color GetBaseColor()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.BaseColor, 3);
-        SendControlPacket(msg, false);
-        msg = GetConfigPacket();
-        return Color.FromArgb(255, msg[KbSettings.pktHeaderSize], msg[KbSettings.pktHeaderSize+1], msg[KbSettings.pktHeaderSize+2]);
+        Sgk3Packet received = SendControlPacket(msg);
+        return Color.FromArgb(255, received.payload[0], received.payload[1], received.payload[2]);
     }
     
     /// <summary>
@@ -176,8 +177,8 @@ public class Sgk3DeviceManager
     public bool GetRainbowEnabled()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.RainbowEnabled, 1);
-        SendControlPacket(msg, false);
-        return Convert.ToBoolean(GetConfigPacket()[KbSettings.pktHeaderSize]);
+        Sgk3Packet received = SendControlPacket(msg);
+        return Convert.ToBoolean(received.payload[0]);
     }
 
     /// <summary>
@@ -187,8 +188,8 @@ public class Sgk3DeviceManager
     public KbSettings.PollingRate GetPollingRate()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.PollingRate, 1);
-        SendControlPacket(msg, false);
-        return (KbSettings.PollingRate)GetConfigPacket()[KbSettings.pktHeaderSize];
+        Sgk3Packet received = SendControlPacket(msg);
+        return (KbSettings.PollingRate)received.payload[0];;
     }
     
     /// <summary>
@@ -198,8 +199,8 @@ public class Sgk3DeviceManager
     public KbSettings.AnimationType GetAnimationType()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationType, 1);
-        SendControlPacket(msg, false);
-        return (KbSettings.AnimationType)GetConfigPacket()[KbSettings.pktHeaderSize];
+        Sgk3Packet received = SendControlPacket(msg);
+        return (KbSettings.AnimationType)received.payload[0];;
     }
     
     /// <summary>
@@ -209,9 +210,8 @@ public class Sgk3DeviceManager
     public KbSettings.AnimationSpeed GetAnimationSpeed()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationSpeed, 1);
-        SendControlPacket(msg, false);
-        byte[] result = GetConfigPacket();
-        return (KbSettings.AnimationSpeed)result[KbSettings.pktHeaderSize];
+        Sgk3Packet received = SendControlPacket(msg);
+        return (KbSettings.AnimationSpeed)received.payload[0];
     }
     
     /// <summary>
@@ -221,8 +221,8 @@ public class Sgk3DeviceManager
     public KbSettings.AnimationDirection GetAnimationDirection()
     {
         byte[] msg = PacketMaker.MakeGetPropPkt(KbSettings.Prop.AnimationDirection, 1);
-        SendControlPacket(msg, false);
-        return (KbSettings.AnimationDirection)GetConfigPacket()[KbSettings.pktHeaderSize];
+        Sgk3Packet received = SendControlPacket(msg);
+        return (KbSettings.AnimationDirection)received.payload[0];;
     }
     
 
