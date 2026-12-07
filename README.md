@@ -20,6 +20,7 @@ The API library includes the following features :
 - Change LED brightness
 - Get current keyboard settings
 - Profile Switching (experimental)
+- Get currently active profile
 
 A GUI or a TUI for users to configure the keyboard is planned. For now, configure the keyboard using the API
 in a new C# project.
@@ -28,6 +29,8 @@ in a new C# project.
 
 - Configuring profiles other than Profile 1 (Coming Soon, maybe)
 - Per-key custom colors (coming soon)
+- Getting per-key custom color configuration (The official software does not read it at all, and i can't just send random crap to the keyboard
+to find out if a command to do this even exists, because i'd risk bricking it)
 - Macros and keymappings
 - Official support for non Linux-OSes will not be provided. It may work, but it will not be tested. However, feel free to send PRs for compatibility with other OSes.
 

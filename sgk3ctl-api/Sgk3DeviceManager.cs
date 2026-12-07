@@ -311,6 +311,12 @@ public class Sgk3DeviceManager
         byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
     }
+
+    public KbSettings.Profiles GetActiveProfile()
+    {
+        byte[] msg = PacketMaker.MakeGetActiveProfilePkt();
+        return (KbSettings.Profiles)SendControlPacket(msg).payload[0];
+    }
     
     public void SetLibUsbDebugLevel(LogLevel lv)
     {

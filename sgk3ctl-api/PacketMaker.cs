@@ -21,18 +21,17 @@ public class Sgk3Packet
         isPktForHost = msg[7];
         Array.Copy(msg, 8, payload, 0, payload.Length);
     }
-    public byte magic = KbSettings.magic0;
+    public byte magic = KbSettings.Magic0;
     public byte[] checksum = new byte[2]; //The keyboard doesn't even seem to validate it, so who fucking cares?
     public byte cmd;
     public byte len = 56;
     public ushort addr;
-    public byte isPktForHost = KbSettings.pktIsForKeyboard;
+    public byte isPktForHost = KbSettings.PktIsForKeyboard;
     public byte[] payload = new byte[56];
 }
 
 public class PacketMaker
 {
-    
     
     protected internal static byte[] MakeEnableLedsPkt()
     {
@@ -145,7 +144,7 @@ public class PacketMaker
         //FIXME : Don't brick my keyboard
         Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
-        pkt.addr = KbSettings.profileSwitchPayloadIndex;
+        pkt.addr = KbSettings.ProfileSwitchPayloadIndex;
         pkt.len = 1;
         pkt.payload[0] = (byte)profile;
         
@@ -159,6 +158,16 @@ public class PacketMaker
         pkt.addr = (ushort)prop;
         pkt.len = len;
         return pktStructToByteArr(pkt);
+    }
+
+    protected internal static byte[] MakeGetActiveProfilePkt()
+    {
+        Sgk3Packet pkt = new Sgk3Packet();
+        pkt.cmd = (byte)KbSettings.Command.GetActiveProfile;
+        pkt.addr = KbSettings.ProfileSwitchPayloadIndex;
+        pkt.len = 1;
+        return pktStructToByteArr(pkt);
+
     }
 
     public static byte[] pktStructToByteArr(Sgk3Packet pkt)

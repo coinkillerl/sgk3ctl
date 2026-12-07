@@ -2,19 +2,19 @@ namespace sgk3ctl_api;
 
 public class KbSettings
 {
-    public const byte magic0 = 0x04;
-    public const byte pktIsForKeyboard = 0x00;
-    public const int profileSwitchPayloadIndex = 10;
-    public const byte pktHeaderSize = 8;
+    public const byte Magic0 = 0x04;
+    public const byte PktIsForKeyboard = 0x00;
+    public const int ProfileSwitchPayloadIndex = 10;
+    public const byte PktHeaderSize = 8;
     public enum Command : byte
     {
         BeginConfiguration = 0x01, // Seems to also disable keyboard input
         EndConfiguration = 0x02,
-        UnknownRead0 = 0x03,
+        GetActiveProfile = 0x03,
+        SwitchProfile = 0x04, //And other random crap that i have no clue what it actually is
         GetProp = 0x05,
-        SwitchProfile = 0x04,
         SetProp = 0x06,
-        MapKeys = 0x08, //Dunno what this one does
+        MapKeys = 0x08,
         WriteMacro = 0x0A,
         SetColor = 0x11
     }
