@@ -67,7 +67,8 @@ public class KbSettings
         Hz125 = 0x00,
         Hz250 = 0x01,
         Hz500 = 0x02,
-        Hz1000 = 0x03
+        Hz1000 = 0x03,
+        BuggyHz1000 = 0xff //Official software bug : When settings are reset using the reset button, the polling rate gets set to 0xff. This is read by the official software as 1000Hz.
     }
 
     public enum AnimationSpeed : byte

@@ -311,20 +311,33 @@ public class Sgk3DeviceManager
         byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
     }
-
+    
+    /// <summary>
+    /// Gets the currently active profile
+    /// </summary>
+    /// <returns>Currently active profile</returns>
     public KbSettings.Profiles GetActiveProfile()
     {
         byte[] msg = PacketMaker.MakeGetActiveProfilePkt();
         return (KbSettings.Profiles)SendControlPacket(msg).payload[0];
     }
-
+    
+    /// <summary>
+    /// Sets the color of a single key's custom mode.
+    /// </summary>
+    /// <param name="key"></param>
+    /// <param name="color"></param>
     public void SetCustomKeyColor(RgbKeymapISO key, Color color)
     {
         byte[] msg = PacketMaker.MakeSingleCustomKeyPkt(key, color);
         SendControlPacket(msg);
     }
     
-    public void SetLibUsbDebugLevel(LogLevel lv)
+    /// <summary>
+    /// Sets libusb's log level.
+    /// </summary>
+    /// <param name="lv"></param>
+    public void SetLibUsbLogLevel(LogLevel lv)
     {
         _usbCtx.SetDebugLevel(lv);
     }
