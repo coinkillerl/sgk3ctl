@@ -317,6 +317,12 @@ public class Sgk3DeviceManager
         byte[] msg = PacketMaker.MakeGetActiveProfilePkt();
         return (KbSettings.Profiles)SendControlPacket(msg).payload[0];
     }
+
+    public void SetCustomKeyColor(RgbKeymapISO key, Color color)
+    {
+        byte[] msg = PacketMaker.MakeSingleCustomKeyPkt(key, color);
+        SendControlPacket(msg);
+    }
     
     public void SetLibUsbDebugLevel(LogLevel lv)
     {

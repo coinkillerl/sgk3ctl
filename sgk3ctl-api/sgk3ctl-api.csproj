@@ -5,10 +5,24 @@
         <RootNamespace>sgk3ctl_api</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <PackageId>CoinKillerL.Sgk3ctl.Api</PackageId>
+        <Title>SGK3ctl API</Title>
+        <Description>API to configure the Sharkoon Skiller SGK3 Mech keyboard on Linux</Description>
+        <PackageIcon>SGK3ctl_icon.png</PackageIcon>
+        <RepositoryUrl>https://github.com/coinkillerl/sgk3ctl</RepositoryUrl>
+        <RepositoryType>Git</RepositoryType>
     </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="LibUsbDotNet" Version="3.0.224" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="..\SGK3ctl_icon.png">
+        <Pack>True</Pack>
+        <PackagePath></PackagePath>
+        <Link>SGK3ctl_icon.png</Link>
+      </None>
     </ItemGroup>
 
 </Project>

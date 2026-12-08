@@ -1,4 +1,5 @@
-﻿using sgk3ctl_api;
+﻿using System.Buffers.Binary;
+using sgk3ctl_api;
 using System.Drawing;
 
 namespace sgk3ctl_api;
@@ -141,12 +142,24 @@ public class PacketMaker
 
     protected internal static byte[] MakeSetActiveProfilePkt(KbSettings.Profiles profile)
     {
-        //FIXME : Don't brick my keyboard
         Sgk3Packet pkt = new Sgk3Packet();
         pkt.cmd = (byte)KbSettings.Command.SwitchProfile;
         pkt.addr = KbSettings.ProfileSwitchPayloadIndex;
         pkt.len = 1;
         pkt.payload[0] = (byte)profile;
+        
+        return pktStructToByteArr(pkt);
+    }
+    
+    protected internal static byte[] MakeSingleCustomKeyPkt(RgbKeymapISO key, Color color)
+    {
+        Sgk3Packet pkt = new Sgk3Packet();
+        pkt.cmd = (byte)KbSettings.Command.SetColor;
+        pkt.addr = (ushort)key;
+        pkt.len = 3;
+        pkt.payload[0] = color.R;
+        pkt.payload[1] = color.G;
+        pkt.payload[2] = color.B;
         
         return pktStructToByteArr(pkt);
     }
@@ -183,6 +196,6 @@ public class PacketMaker
         return data.ToArray();
     }
     
-    //TODO : Add packet for custom mode
+    
 }
 
