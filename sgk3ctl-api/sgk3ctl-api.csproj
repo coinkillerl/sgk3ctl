@@ -17,12 +17,4 @@
       <PackageReference Include="LibUsbDotNet" Version="3.0.224" />
     </ItemGroup>
 
-    <ItemGroup>
-      <None Include="..\SGK3ctl_icon.png">
-        <Pack>True</Pack>
-        <PackagePath></PackagePath>
-        <Link>SGK3ctl_icon.png</Link>
-      </None>
-    </ItemGroup>
-
 </Project>
