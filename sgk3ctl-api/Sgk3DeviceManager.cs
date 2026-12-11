@@ -243,30 +243,39 @@ public class Sgk3DeviceManager
     /// Sets the brightness of the keyboard
     /// </summary>
     /// <param name="brightness"></param>
-    public void SetBrightness(KbSettings.BrightnessLv brightness)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SetBrightness(KbSettings.BrightnessLv brightness)
     {
+        if (!Enum.IsDefined(brightness)) return false;
         byte[] msg = PacketMaker.MakeSetBrightnessPkt(brightness);
         SendControlPacket(msg);
+        return true;
     }
     
     /// <summary>
     /// Sets the polling rate of the keyboard.
     /// </summary>
     /// <param name="rate"></param>
-    public void SetPollingRate(KbSettings.PollingRate rate)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SetPollingRate(KbSettings.PollingRate rate)
     {
+        if(!Enum.IsDefined<KbSettings.PollingRate>(rate)) return false;
         byte[] msg = PacketMaker.MakeSetPollingRatePkt(rate);
         SendControlPacket(msg);
+        return true;
     }
 
     /// <summary>
     /// Sets the animation type of the Keyboard.
     /// </summary>
     /// <param name="anim"></param>
-    public void SetAnimationType(KbSettings.AnimationType anim)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SetAnimationType(KbSettings.AnimationType anim)
     {
+        if(!Enum.IsDefined(anim)) return false;
         byte[] msg = PacketMaker.MakeChangeAnimPkt(anim);
         SendControlPacket(msg);
+        return true;
     }
 
     /// <summary>
@@ -283,33 +292,41 @@ public class Sgk3DeviceManager
     /// Sets the speed of the animation.
     /// </summary>
     /// <param name="spd"></param>
-    public void SetAnimationSpeed(KbSettings.AnimationSpeed spd)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SetAnimationSpeed(KbSettings.AnimationSpeed spd)
     {
+        if(!Enum.IsDefined(spd)) return false;
         byte[] msg = PacketMaker.MakeSetAnimationSpeedPkt(spd);
         SendControlPacket(msg);
+        return true;
     }
 
     /// <summary>
     /// Sets the direction of the animation. If a vertical or horizontal animation is used is determined by the currently active animation.  
     /// </summary>
     /// <param name="direction"></param>
-    public void SetAnimationDirection(KbSettings.AnimationDirection direction)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SetAnimationDirection(KbSettings.AnimationDirection direction)
     {
+        if(!Enum.IsDefined(direction)) return false;
         byte[] msg = PacketMaker.MakeSetAnimationDirectionPkt(direction);
         SendControlPacket(msg);
+        return true;
     }
     
     #endregion
     
     /// <summary>
-    /// Switches the currently active KB profile.
+    /// Switches the currently active KB profile. Experimental.
     /// </summary>
     /// <param name="profile"></param>
-    public void SwitchProfile(KbSettings.Profiles profile)
+    /// <returns>Returns whether the supplied parameter is valid.</returns>
+    public bool SwitchProfile(KbSettings.Profiles profile)
     {
-        //if (iHaveABackupOfAnOriginalProfileSwitchPkt == false) return;
+        if(!Enum.IsDefined(profile)) return false;
         byte[] msg = PacketMaker.MakeSetActiveProfilePkt(profile);
         SendControlPacket(msg);
+        return true;
     }
     
     /// <summary>
@@ -327,10 +344,13 @@ public class Sgk3DeviceManager
     /// </summary>
     /// <param name="key"></param>
     /// <param name="color"></param>
-    public void SetCustomKeyColor(RgbKeymapISO key, Color color)
+    /// <returns>Returns whether the supplied keycode is valid.</returns>
+    public bool SetCustomKeyColor(RgbKeymapISO key, Color color)
     {
+        if (!Enum.IsDefined(key)) return false;
         byte[] msg = PacketMaker.MakeSingleCustomKeyPkt(key, color);
         SendControlPacket(msg);
+        return true;
     }
     
     /// <summary>
